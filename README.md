@@ -2,6 +2,8 @@
 
 **Ehsan Salimi** (prompt robustness) · **Fernando Garcia Medina** (uncertainty-based selective prediction) — Concordia University, Fall 2026
 
+**MedCLIPSeg++** (Fernando's selective prediction, review and similar-case retrieval system): **https://github.com/Fergarciamedina/MedCLIPSeg-plus-plus**
+
 This fork reproduces [MedCLIPSeg](https://github.com/HealthX-Lab/MedCLIPSeg) (CVPR 2026) on breast ultrasound and studies two reliability problems: the mask depends on how the text prompt is worded, and a plausible-looking mask can still be wrong. The original README of the authors follows below.
 
 <a href="https://colab.research.google.com/github/EhsanSl/MedCLIPSeg/blob/main/colab_ehsan/MedCLIPSeg_Colab.ipynb" target="_blank"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg" height="22"/></a>
