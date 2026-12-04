@@ -1,3 +1,42 @@
+# Course project: prompt robustness and selective prediction for MedCLIPSeg
+
+**Ehsan Salimi** (prompt robustness) · **Fernando Garcia Medina** (uncertainty-based selective prediction) — Concordia University, Fall 2026
+
+This fork reproduces [MedCLIPSeg](https://github.com/HealthX-Lab/MedCLIPSeg) (CVPR 2026) on breast ultrasound and studies two reliability problems: the mask depends on how the text prompt is worded, and a plausible-looking mask can still be wrong. The original README of the authors follows below.
+
+<a href="https://colab.research.google.com/github/EhsanSl/MedCLIPSeg/blob/main/colab_ehsan/MedCLIPSeg_Colab.ipynb" target="_blank"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg" height="22"/></a>
+
+## Where everything is
+| Path | What |
+|---|---|
+| [`colab_ehsan/MedCLIPSeg_Colab.ipynb`](colab_ehsan/MedCLIPSeg_Colab.ipynb) | **The submission.** Report (abstract, proposed modifications, results, discussion), then the full, runnable implementation |
+| `colab_ehsan/results_snapshot.zip` | our recorded results (per-image CSVs, summary tables, training logs), used by the notebook to rebuild every table and figure without a GPU |
+| `colab_ehsan/figures/` | report figures and the experiment-route diagram |
+| [MedCLIPSeg++ repository](https://github.com/Fergarciamedina/MedCLIPSeg-plus-plus) · branch [`uncertainty_rejection`](https://github.com/EhsanSl/MedCLIPSeg/tree/uncertainty_rejection) | Fernando's selective-prediction study, review/retrieval system (PABP) and dashboard; his engine is ported unchanged into the notebook (J1) |
+
+## How to run (≈ 15 min, no GPU needed)
+1. Click **Open in Colab** above.
+2. **Runtime ▸ Run all**, and allow access to **your own** Google Drive when asked (data and results go to `MyDrive/MedCLIPSeg_colab`; set `USE_DRIVE = False` in the settings cell to skip Drive).
+3. On a CPU runtime the notebook installs the dependencies, downloads the five breast-ultrasound datasets from the authors' Hugging Face repository, loads our recorded results and rebuilds every table and figure of the report. On a T4 GPU it also re-evaluates the released model live (section F2). Training cells are skipped unless `RUN_MODE = "full"` (≈ 60 GPU-hours).
+
+The notebook's *Notebook guide* has the details and a troubleshooting list.
+
+## What we changed
+All changes are applied by the notebook to its Colab copy of this repository with idempotent patch scripts (`colab_patches.py`, `msc_exp_patches.py`, written by cells 0.3 and 0.4). With no environment variable set, the code behaves exactly as released.
+* **Compatibility fixes:** `np.Inf` → `np.inf` (NumPy 2), DataLoader workers matched to the machine, and a `train.py --resume` bug (it looked for the checkpoint in the wrong folder and silently restarted from epoch 0).
+* **Prompt robustness (Ehsan):** a 28-design prompt test suite (synonyms, paraphrases and word orders never seen in training, less-informative and misleading prompts), IoU and missed-lesion metrics, a repo-trained baseline with 3 seeds, and **prompt mixing (H1)**: each training image gets 20 descriptions, one drawn per step (`||`-separated prompt cells; dataloader patch).
+* **Selective prediction (Fernando):** per-image raw uncertainty statistics from `test.py` (patch), the U_fg score (mean entropy inside the predicted lesion) with a frozen threshold, and risk–coverage evaluation on BUSI and four external cohorts.
+* **Joint test (both):** Fernando's rule applied to the prompt-robust models, silent-failure counts, and a prototype presence check (J6) that closes the rule's blind spot for missed lesions.
+* Also tested: H1-v2 (counterfactual presence prompts), a batch-pooled Dice-loss fix (`MSC_DICE_FIX=1`), text-free controls (H0).
+
+## Main results (BUSI, 3 seeds)
+* Reproduction: 85.5 ± 0.2 Dice (paper 85.7).
+* Prompt mixing keeps lesion Dice at ≈ 80 under every reworded or shortened prompt (generic prompt 47.3 → 80.3; unseen less-informative wording 64.7 → 80.3) and improves all four external datasets (76.53 → 80.05 Dice, +3.5), at a cost of 1.45 Dice on the original prompt.
+* The frozen U_fg rule raises the Dice of retained cases on BUSI test from 82.9 to 90.3 (72 % retained) and on the external cohorts from 77.8 to 87.2.
+* Together, prompt mixing removes the prompt-induced missed lesions that the uncertainty rule accepts silently (generic prompt: 16.7 → 0), and the presence check removes the remaining ones in our prototype.
+
+---
+
 <div align="center">
   
 # MedCLIPSeg: Probabilistic Vision–Language Adaptation for Data-Efficient and Generalizable Medical Image Segmentation
